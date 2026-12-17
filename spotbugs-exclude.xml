@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Targeted SpotBugs exclusions. Each entry documents why the finding is a
+  deliberate design decision rather than a defect; no blanket suppression is used.
+-->
+<FindBugsFilter xmlns="https://github.com/spotbugs/filter/3.0.0">
+
+  <!--
+    Entry validates its invariants in the constructor. No class in this codebase
+    defines a finalizer and every concrete entry subclass is final, so the
+    finalizer-attack scenario does not apply.
+  -->
+  <Match>
+    <Class name="dev.jozjyx.domain.model.Entry"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+
+  <!--
+    EntryConverter.Result deliberately hands out the converted domain entity.
+    Entries are mutable entities by design (the UI edits them in place).
+  -->
+  <Match>
+    <Class name="dev.jozjyx.domain.model.EntryConverter$Result"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
+    SnapshotPayload copies both lists with List.copyOf in its compact
+    constructor and never mutates them; the returned lists are unmodifiable.
+  -->
+  <Match>
+    <Class name="dev.jozjyx.infrastructure.persistence.SnapshotSerializer$SnapshotPayload"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
+    FormEditor.Field is a live view over its edit buffer: the presentation layer
+    must edit the same buffer instance, so sharing it is the contract.
+  -->
+  <Match>
+    <Class name="dev.jozjyx.presentation.component.FormEditor$Field"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+</FindBugsFilter>
